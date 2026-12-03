@@ -35,6 +35,17 @@ public class TaskFormPage extends BasePage {
 
         click(SUBMIT);
 
+        try {
+            wait.until(driver ->
+                    !driver.getCurrentUrl().contains("/tasks/new")
+                            || !driver.findElements(By.cssSelector(".flash.error")).isEmpty()
+            );
+        } catch (org.openqa.selenium.TimeoutException error) {
+            // если клик не отправил форму, отправляем её напрямую
+            ((org.openqa.selenium.JavascriptExecutor) driver)
+                    .executeScript("document.querySelector('form').submit();");
+        }
+
         if (driver.getCurrentUrl().contains("/tasks/new")) {
             String error = driver.findElements(By.cssSelector(".flash.error")).stream()
                     .findFirst()

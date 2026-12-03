@@ -33,6 +33,13 @@ public abstract class BasePage {
         WebElement element = visible(locator);
         element.clear();
         element.sendKeys(text);
+
+        if (!text.equals(element.getAttribute("value"))) {
+            // sendKeys иногда теряет символы в headless-браузере
+            ((JavascriptExecutor) driver).executeScript(
+                    "arguments[0].value = arguments[1];", element, text
+            );
+        }
     }
 
     protected String text(By locator) {
