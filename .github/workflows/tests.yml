@@ -1,0 +1,42 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Start task manager
+        run: |
+          git clone --depth 1 "https://github.com/${{ github.repository_owner }}/task-manager.git" /tmp/task-manager
+          cd /tmp/task-manager
+          pip install -r requirements.txt
+          python -m app.seed
+          nohup uvicorn app.main:app --port 8000 > /tmp/app.log 2>&1 &
+          for i in {1..30}; do
+            if curl -sf http://127.0.0.1:8000/health; then break; fi
+            sleep 1
+          done
+
+      - name: Run tests
+        run: mvn -B test
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results
+          path: target/allure-results
