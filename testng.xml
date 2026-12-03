@@ -1,0 +1,17 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Task Manager QA">
+    <test name="UI tests">
+        <classes>
+            <class name="tests.LoginTest"/>
+            <class name="tests.RoleAccessTest"/>
+            <class name="tests.TaskTest"/>
+            <class name="tests.ImportTest"/>
+        </classes>
+    </test>
+
+    <test name="API tests">
+        <classes>
+            <class name="api.ApiTest"/>
+        </classes>
+    </test>
+</suite>
